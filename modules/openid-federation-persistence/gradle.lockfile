@@ -1,7 +1,6 @@
 # This is a Gradle generated file for dependency locking.
 # Manual edits can break the build and are not advised.
 # This file is expected to be part of source control.
-# To regenerate this file, run: ./gradlew :modules:openid-federation-persistence:dependencies --write-locks
 app.cash.sqldelight:jdbc-driver:2.3.2=jvmMainRuntimeClasspath,jvmRuntimeClasspath
 app.cash.sqldelight:runtime-jvm:2.3.2=jvmMainRuntimeClasspath,jvmRuntimeClasspath
 app.cash.sqldelight:runtime:2.3.2=jvmMainRuntimeClasspath,jvmRuntimeClasspath
@@ -10,10 +9,14 @@ co.touchlab.skie:configuration-annotations:0.10.12=jvmMainRuntimeClasspath,jvmRu
 com.michael-bull.kotlin-result:kotlin-result-jvm:2.1.0=jvmMainRuntimeClasspath,jvmRuntimeClasspath
 com.michael-bull.kotlin-result:kotlin-result:2.1.0=jvmMainRuntimeClasspath,jvmRuntimeClasspath
 com.zaxxer:HikariCP:7.0.2=jvmMainRuntimeClasspath,jvmRuntimeClasspath
-dev.zacsweers.metro:runtime-jvm:1.5.2=jvmMainRuntimeClasspath,jvmRuntimeClasspath
-dev.zacsweers.metro:runtime:1.5.2=jvmMainRuntimeClasspath,jvmRuntimeClasspath
-io.github.pdvrieze.xmlutil:core-jvmcommon:0.91.3=jvmMainRuntimeClasspath,jvmRuntimeClasspath
-io.github.pdvrieze.xmlutil:core:0.91.3=jvmMainRuntimeClasspath,jvmRuntimeClasspath
+dev.zacsweers.metro:runtime-jvm:1.4.4=jvmRuntimeClasspath
+dev.zacsweers.metro:runtime-jvm:1.5.2=jvmMainRuntimeClasspath
+dev.zacsweers.metro:runtime:1.4.4=jvmRuntimeClasspath
+dev.zacsweers.metro:runtime:1.5.2=jvmMainRuntimeClasspath
+io.github.pdvrieze.xmlutil:core-jvmcommon:0.90.1=jvmRuntimeClasspath
+io.github.pdvrieze.xmlutil:core-jvmcommon:0.91.3=jvmMainRuntimeClasspath
+io.github.pdvrieze.xmlutil:core:0.90.1=jvmRuntimeClasspath
+io.github.pdvrieze.xmlutil:core:0.91.3=jvmMainRuntimeClasspath
 io.konform:konform-jvm:0.11.1=jvmMainRuntimeClasspath,jvmRuntimeClasspath
 io.konform:konform:0.11.1=jvmMainRuntimeClasspath,jvmRuntimeClasspath
 io.ktor:ktor-client-auth-jvm:3.5.0=jvmMainRuntimeClasspath,jvmRuntimeClasspath
@@ -69,10 +72,14 @@ org.jetbrains.kotlinx:kotlinx-coroutines-slf4j:1.11.0=jvmMainRuntimeClasspath,jv
 org.jetbrains.kotlinx:kotlinx-coroutines-swing:1.11.0=jvmMainRuntimeClasspath,jvmRuntimeClasspath
 org.jetbrains.kotlinx:kotlinx-datetime-jvm:0.7.1-0.6.x-compat=jvmMainRuntimeClasspath,jvmRuntimeClasspath
 org.jetbrains.kotlinx:kotlinx-datetime:0.7.1-0.6.x-compat=jvmMainRuntimeClasspath,jvmRuntimeClasspath
-org.jetbrains.kotlinx:kotlinx-io-bytestring-jvm:0.9.1=jvmMainRuntimeClasspath,jvmRuntimeClasspath
-org.jetbrains.kotlinx:kotlinx-io-bytestring:0.9.1=jvmMainRuntimeClasspath,jvmRuntimeClasspath
-org.jetbrains.kotlinx:kotlinx-io-core-jvm:0.9.1=jvmMainRuntimeClasspath,jvmRuntimeClasspath
-org.jetbrains.kotlinx:kotlinx-io-core:0.9.1=jvmMainRuntimeClasspath,jvmRuntimeClasspath
+org.jetbrains.kotlinx:kotlinx-io-bytestring-jvm:0.9.0=jvmRuntimeClasspath
+org.jetbrains.kotlinx:kotlinx-io-bytestring-jvm:0.9.1=jvmMainRuntimeClasspath
+org.jetbrains.kotlinx:kotlinx-io-bytestring:0.9.0=jvmRuntimeClasspath
+org.jetbrains.kotlinx:kotlinx-io-bytestring:0.9.1=jvmMainRuntimeClasspath
+org.jetbrains.kotlinx:kotlinx-io-core-jvm:0.9.0=jvmRuntimeClasspath
+org.jetbrains.kotlinx:kotlinx-io-core-jvm:0.9.1=jvmMainRuntimeClasspath
+org.jetbrains.kotlinx:kotlinx-io-core:0.9.0=jvmRuntimeClasspath
+org.jetbrains.kotlinx:kotlinx-io-core:0.9.1=jvmMainRuntimeClasspath
 org.jetbrains.kotlinx:kotlinx-serialization-bom:1.11.0=jvmMainRuntimeClasspath,jvmRuntimeClasspath
 org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:1.11.0=jvmMainRuntimeClasspath,jvmRuntimeClasspath
 org.jetbrains.kotlinx:kotlinx-serialization-core:1.11.0=jvmMainRuntimeClasspath,jvmRuntimeClasspath
