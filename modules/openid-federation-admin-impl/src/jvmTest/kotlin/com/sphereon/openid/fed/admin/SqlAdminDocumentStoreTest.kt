@@ -441,7 +441,7 @@ class SqlAdminDocumentStoreTest {
         val type = "https://types.example/numeric-date"
         val key = AdminDocumentKey("trust-mark-grant", type, subject)
         val command = com.sphereon.openid.fed.services.command.trustMark.GetTrustMarkStatusCommandImpl(testSessionExecution(),
-            database.trustMarkQueries, database.adminDocumentQueries)
+            database.trustMarkQueries, database.adminDocumentQueries, identifierResolver(scope.entityId))
         for ((expiry, issuedAt, expected) in listOf(
             Triple("9.999999999E9", "1E0", "active"), Triple("9999999999.75", "1.0", "active"),
             Triple("1E0", "1", "expired"), Triple("\"9999999999\"", "1", "invalid"),
@@ -457,6 +457,33 @@ class SqlAdminDocumentStoreTest {
             assertEquals(expected, result.value.status.wire)
             assertEquals(artifact, result.value.trustMarkJwt)
         }
+    }
+
+    @Test fun managedTrustMarkStatusComparesIssuerWithAccountWhenConfigurationOmitsEntityId(): Unit = runBlocking {
+        // A configuration replaced with PUT keeps only what the client sent, which need not include entity_id.
+        val original = configuration()
+        store.commit(scope, listOf(AdminMutation(original.key, original.etag,
+            doc("""{"metadata":{"federation_entity":{"organization_name":"TA"}}}"""), original.artifact)))!!
+        assertNull(store.readCommitted(scope, original.key)!!.document["entity_id"])
+        val subject = "https://subject.example"
+        val type = "https://types.example/issuer-check"
+        val key = AdminDocumentKey("trust-mark-grant", type, subject)
+        val command = com.sphereon.openid.fed.services.command.trustMark.GetTrustMarkStatusCommandImpl(testSessionExecution(),
+            database.trustMarkQueries, database.adminDocumentQueries, identifierResolver(scope.entityId))
+        for ((issuer, expected) in listOf("https://ta.example" to "active", "https://other.example" to "invalid")) {
+            val payload = """{"iss":"$issuer","sub":"$subject","trust_mark_type":"$type","iat":1,"exp":9999999999}"""
+            val artifact = "header." + java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(payload.toByteArray()) + ".signature"
+            val old = store.readCommitted(scope, key)
+            store.commit(scope, listOf(AdminMutation(key, old?.etag, doc("""{"status":"active"}"""), artifact)))!!
+            val result = command.execute(com.sphereon.openid.fed.services.command.trustMark.GetTrustMarkStatusArgs(scope.accountId,
+                com.sphereon.openid.fed.openapi.models.TrustMarkStatusRequest(subject, type, 1.0), artifact))
+            assertTrue(result.isOk)
+            assertEquals(expected, result.value.status.wire, "Trust Mark issued by $issuer")
+        }
+    }
+
+    private fun identifierResolver(identifier: String?): TenantContextResolver = mockk<TenantContextResolver>().also {
+        coEvery { it.resolveIdentifier(any()) } returns identifier
     }
 
     @Test fun managedRenewalSchedulesScientificAndFractionalExpiryWithoutRoundingThreshold(): Unit = runBlocking {
