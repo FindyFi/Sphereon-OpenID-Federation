@@ -204,12 +204,14 @@ class GetTrustMarkStatusCommandImpl(
     execution: SessionExecution,
     private val trustMarkQueries: TrustMarkQueries,
     private val adminDocumentQueries: com.sphereon.openid.fed.persistence.models.AdminDocumentQueries,
+    private val tenantContextResolver: TenantContextResolver,
 ) : TypedServiceCommandAdapter<GetTrustMarkStatusArgs, TrustMarkStatusDetail, FederationError>(
     commandId = GetTrustMarkStatusCommand.COMMAND_ID, execution = execution,
     inputTypeToken = typeToken<GetTrustMarkStatusArgs>(),
     outputTypeToken = typeToken<TrustMarkStatusDetail>()
 ), GetTrustMarkStatusCommand {
-    @Inject constructor(execution: SessionExecution) : this(execution, Persistence.trustMarkQueries, Persistence.adminDocumentQueries)
+    @Inject constructor(execution: SessionExecution, tenantContextResolver: TenantContextResolver) :
+        this(execution, Persistence.trustMarkQueries, Persistence.adminDocumentQueries, tenantContextResolver)
     private val logger = execution.federationLogger("GetTrustMarkStatusCommand")
 
     override suspend fun doExecute(
@@ -225,6 +227,7 @@ class GetTrustMarkStatusCommandImpl(
             val nowSeconds = System.currentTimeMillis() / 1000
             val detail = evaluateTrustMarkStatus(
                 tenantId = tenantId,
+                issuer = tenantContextResolver.resolveIdentifier(tenantId),
                 sub = statusRequest.sub,
                 trustMarkType = statusRequest.trustMarkType,
                 iat = statusRequest.iat,
@@ -248,6 +251,7 @@ class GetTrustMarkStatusCommandImpl(
      */
     private fun evaluateTrustMarkStatus(
         tenantId: String,
+        issuer: String?,
         sub: String,
         trustMarkType: String,
         iat: Double?,
@@ -270,8 +274,11 @@ class GetTrustMarkStatusCommandImpl(
             val payload = runCatching {
                 Json.parseToJsonElement(kotlin.io.encoding.Base64.UrlSafe.withPadding(kotlin.io.encoding.Base64.PaddingOption.ABSENT).decode(parts[1]).decodeToString()).jsonObject
             }.getOrNull() ?: return TrustMarkStatusDetail(TrustMarkStatusValue.INVALID, storedJwt)
-            val node = Json.parseToJsonElement(managedNode.document).jsonObject
-            val valid = (payload["iss"] as? JsonPrimitive)?.content == (node["entity_id"] as? JsonPrimitive)?.content &&
+            // Trust Marks are signed with the account's Entity Identifier. The stored configuration document holds
+            // entity_id only when a client wrote it there, so it is the fallback, not the reference.
+            val expectedIssuer = issuer
+                ?: (Json.parseToJsonElement(managedNode.document).jsonObject["entity_id"] as? JsonPrimitive)?.content
+            val valid = expectedIssuer != null && (payload["iss"] as? JsonPrimitive)?.content == expectedIssuer &&
                 (payload["sub"] as? JsonPrimitive)?.content == sub &&
                 (payload["trust_mark_type"] as? JsonPrimitive)?.content == trustMarkType
             if (!valid || (iat != null && TrustMarkValidation.numericDate(payload["iat"]) != iat))
