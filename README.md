@@ -527,6 +527,37 @@ KMS_PROVIDER=memory
 reboot. This was done on purpose, as you should use an external
 KMS system with proper protection like Azure Keyvault or AWS KMS.
 
+#### The admin server and the federation server share one KMS
+
+The admin server signs Entity Statements and Trust Marks in advance and stores them. The federation server signs some
+responses on demand with the same account keys, among them Trust Mark Status responses. Both servers must therefore
+reach the same keys. The memory KMS keeps keys inside one process, so with it the federation server cannot find the
+admin server's keys: `POST /trust-mark-status` fails with "Could not find key for alias", and so does attaching a Trust
+Mark to a hosted subject, which the admin server checks at that endpoint first.
+
+For a local test, a software KMS with a PKCS12 key store on a volume both servers mount is enough. Set the same values
+on both servers, and run both containers as the same user, because the key store uses a lock file:
+
+```env
+KMS_PROVIDER=file
+KMS_PROVIDERS_FILE_TYPE=software
+KMS_PROVIDERS_FILE_ID=file
+KMS_PROVIDERS_FILE_ENABLED=true
+KMS_PROVIDERS_FILE_ORDER=50
+KMS_PROVIDERS_FILE_PERSISTKEYSDURINGGENERATION=true
+KMS_PROVIDERS_FILE_KEYSTORE_TYPE=pkcs12
+KMS_PROVIDERS_FILE_KEYSTORE_ID=oidffilekeystore
+KMS_PROVIDERS_FILE_KEYSTORE_PATH=/keys/oidf.p12
+KMS_PROVIDERS_FILE_KEYSTORE_PASSWORD=change-me
+KMS_PROVIDERS_FILE_KEYSTORE_PERSIST=true
+KMS_PROVIDERS_FILE_KEYSTORE_KEYVISIBILITY=private
+KMS_PROVIDERS_FILE_KEYSTORE_OVERWRITEALIAS=true
+```
+
+The store is written per account, here as `/keys/<account id>/oidf.p12`. Do not copy
+`KEYSTORE_SCOPEBINDING` from the memory provider: a PKCS12 key store has no such setting, and with it the provider is
+skipped as "unbindable". Private keys in a file are not protected like keys in a cloud KMS, so use this for tests only.
+
 #### AWS KMS Example
 
 When configured like below, AWS Key Management Service will be used. You need to provide your AWS region, and you will
